@@ -1,9 +1,11 @@
-ÜBERSCHRIFTEN · Fontversion 1.001
+ÜBERSCHRIFTEN · Fontversion 1.002
 https://github.com/ben-wf/ueberschriften-font
 
 42 statische OTF- und 42 WOFF2-Schnitte sowie ein variabler Font als
-TTF und WOFF2. Das Stylesheet fonts/ueberschriften.css bindet die
-statischen Webfonts unter dem Familiennamen ÜBERSCHRIFTEN ein.
+TTF und WOFF2. Die statischen Familien ÜBERSCHRIFTEN, ÜBERSCHRIFTEN
+Condensed und ÜBERSCHRIFTEN Expanded enthalten je 14 Schnitte.
+Das Stylesheet fonts/ueberschriften.css unterstützt alle drei Namen
+und die Auswahl der Breite über font-stretch bei ÜBERSCHRIFTEN.
 
 Für diese Hausfassung von DINish v4.007 wurden die Schriften umbenannt
 und um die Standardligatur für zwei U+002F ergänzt. Die Konturen werden

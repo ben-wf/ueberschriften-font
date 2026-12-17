@@ -20,7 +20,7 @@ OUT = ROOT / "fonts"
 GLYPH = "slash_slash"
 FAMILY = "ÜBERSCHRIFTEN"
 PS_FAMILY = "Ueberschriften"
-VERSION = "1.001"
+VERSION = "1.002"
 # Condensed SemiBold proof: slash advance 304, second origin 264, pair advance 563.
 SECOND = 264 / 304
 BEARING_SHIFT = -36 / 304
@@ -123,14 +123,16 @@ def rename(font, path, is_variable):
         return names.getDebugName(i).replace("DINish", FAMILY)
     if is_variable:
         ps = PS_FAMILY + "Variable"
+        family = FAMILY
         full = FAMILY + " Variable"
         style = "Regular"
     else:
         ps = path.stem.replace("DINish", PS_FAMILY)
+        family = upstream_name(16 if names.getDebugName(16) else 1)
         full = upstream_name(4)
-        style = full.removeprefix(FAMILY + " ")
+        style = full.removeprefix(family + " ")
     values = {1:upstream_name(1), 2:upstream_name(2), 3:f"{VERSION};ben-wf;{ps}",
-              4:full, 5:"Version " + VERSION, 6:ps, 16:FAMILY, 17:style,
+              4:full, 5:"Version " + VERSION, 6:ps, 16:family, 17:style,
               11:"https://github.com/ben-wf/ueberschriften-font"}
     if is_variable:
         values[25] = ps
@@ -160,7 +162,7 @@ def rename(font, path, is_variable):
         cff.fontNames[0] = ps
         top = cff.topDictIndex[0]
         top.FullName = full.replace(FAMILY, PS_FAMILY)
-        top.FamilyName = PS_FAMILY
+        top.FamilyName = family.replace(FAMILY, PS_FAMILY)
         top.version = VERSION
 
 
@@ -182,14 +184,21 @@ def build(path, is_variable=False):
         return None
     width = {3:75, 5:100, 7:125}[font["OS/2"].usWidthClass]
     italic = bool(font["OS/2"].fsSelection & 1)
-    return f"""@font-face {{
-  font-family: "ÜBERSCHRIFTEN";
+    family = font["name"].getDebugName(16)
+    def css_face(name, stretch):
+        return f"""@font-face {{
+  font-family: "{name}";
   src: url("./woff2/{stem}.woff2") format("woff2");
   font-style: {"italic" if italic else "normal"};
   font-weight: {font["OS/2"].usWeightClass};
-  font-stretch: {width}%;
+  font-stretch: {stretch}%;
   font-display: swap;
 }}"""
+    # Keep existing pages using the base family and font-stretch working.
+    rules = [css_face(FAMILY, width)]
+    if family != FAMILY:
+        rules.append(css_face(family, 100))
+    return "\n\n".join(rules)
 
 
 def main():

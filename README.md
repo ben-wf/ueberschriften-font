@@ -4,15 +4,15 @@ Eine Haus­schrift auf Basis von DINish v4.007. Die Standardligatur `//` bildet 
 
 ## Schnitte
 
-Ab Version 1.001 sind die englischen Schnittnamen auch für deutschsprachige Schriftmenüs hinterlegt. So erscheinen etwa „Condensed Light“ und „Condensed Light Italic“ in macOS einheitlich auf Englisch.
+Version 1.002 gruppiert die statischen Schriften in drei Familien mit je 14 Schnitten. Wähle zum Beispiel **ÜBERSCHRIFTEN Condensed** als Familie und **SemiBold** als Schnitt. Die Schnittnamen erscheinen auch in deutschsprachigen macOS-Menüs auf Englisch.
 
 [Komplettes Schriftpaket herunterladen](https://github.com/ben-wf/ueberschriften-font/raw/refs/heads/main/download/ueberschriften.zip)
 
-| Breiten | Gewichte | Lagen |
+| Familien | Gewichte je Familie | Lagen |
 | --- | --- | --- |
-| Condensed · Normal · Expanded | Light 300 · Regular 400 · Medium 500 · SemiBold 600 · Bold 700 · Heavy 800 · Black 900 | Aufrecht · Kursiv |
+| ÜBERSCHRIFTEN · ÜBERSCHRIFTEN Condensed · ÜBERSCHRIFTEN Expanded | Light 300 · Regular 400 · Medium 500 · SemiBold 600 · Bold 700 · Heavy 800 · Black 900 | Aufrecht · Kursiv |
 
-Alle 42 Kombinationen liegen als [OpenType für den Desktop](fonts/otf) und [WOFF2 für das Web](fonts/woff2) vor. Der Ausgangspunkt der Gestaltung ist [Condensed SemiBold](fonts/otf/ueberschriften-condensed-semibold.otf). Die Namen der Dateien sind kleingeschrieben und verwenden ASCII. Der typografische Familienname lautet **ÜBERSCHRIFTEN**.
+Alle 42 Kombinationen liegen als [OpenType für den Desktop](fonts/otf) und [WOFF2 für das Web](fonts/woff2) vor. Der Ausgangspunkt der Gestaltung ist [Condensed SemiBold](fonts/otf/ueberschriften-condensed-semibold.otf). Die Dateinamen und PostScript-Namen entsprechen Version 1.001.
 
 ## Im Web
 
@@ -25,12 +25,13 @@ Den Ordner `fonts/` mit seiner Verzeichnisstruktur auf den Webserver kopieren. D
 
 ```css
 h1 {
-  font-family: "ÜBERSCHRIFTEN", sans-serif;
-  font-stretch: 75%;
+  font-family: "ÜBERSCHRIFTEN Condensed", sans-serif;
   font-weight: 600;
   font-style: normal;
 }
 ```
+
+Bestehende Seiten können weiterhin mit `font-family: "ÜBERSCHRIFTEN"` und `font-stretch` die Breite wählen. 75 % entspricht Condensed, 100 % der normalen Breite und 125 % Expanded.
 
 Ein einzelnes `/` bleibt der ursprüngliche Slash. Die Standardligatur greift überall bei zwei aufeinanderfolgenden Slashes, auch in URLs. Für die ursprüngliche Darstellung an einer bestimmten Stelle genügt `font-variant-ligatures: no-common-ligatures`. Das geschützte Leerzeichen hält das Zeichenpaar beim Umbruch am vorigen Wort.
 

@@ -45,13 +45,20 @@ def verify_menu_names(font):
 def verify_face(path, original, temp):
     font = TTFont(path)
     source = TTFont(original)
-    assert font["name"].getDebugName(16) == FAMILY
     assert font.getBestCmap() == source.getBestCmap()
     assert font.getGlyphOrder() == [*source.getGlyphOrder(), GLYPH]
     assert outline(font, "slash") == outline(source, "slash")
     web = TTFont(OUT / "woff2" / (path.stem + ".woff2"))
     verify_menu_names(font)
     verify_menu_names(web)
+    for face in (font, web):
+        family = FAMILY + {3: " Condensed", 5: "", 7: " Expanded"}[source["OS/2"].usWidthClass]
+        assert face["name"].getDebugName(16) == family
+        if "CFF " in face:
+            assert face["CFF "].cff.topDictIndex[0].FamilyName == family.replace("ÜBERSCHRIFTEN", "Ueberschriften")
+            style = source["name"].getDebugName(17) or source["name"].getDebugName(2)
+            assert face["name"].getDebugName(17) == style
+            assert face["name"].getDebugName(4) == f"{family} {style}"
     web.flavor = None
     restored = temp / ("restored" + path.suffix)
     web.save(restored)
@@ -99,14 +106,19 @@ def main():
     assert len(list((OUT / "woff2").glob("*.woff2"))) == 43
     by_name = {p.stem:p for p in (SOURCES / "otf").rglob("*.otf")}
     names = set()
+    families = {}
     with TemporaryDirectory() as folder:
         for path in paths:
-            ps = TTFont(path)["name"].getDebugName(6)
+            menu = TTFont(path)["name"]
+            ps = menu.getDebugName(6)
+            families.setdefault(menu.getDebugName(16), set()).add(menu.getDebugName(17))
             names.add(verify_face(path, by_name[ps.replace("Ueberschriften","DINish")], Path(folder)))
         variable = OUT / "ttf/ueberschriften-variable.ttf"
         verify_face(variable, next((SOURCES / "ttf/variable").glob("*.ttf")), Path(folder))
         verify_variations(variable)
     assert len(names) == 42
+    assert set(families) == {FAMILY, FAMILY + " Condensed", FAMILY + " Expanded"}
+    assert all(len(styles) == 14 and styles == families[FAMILY] for styles in families.values())
     print("42 OTFs, 43 WOFF2s and the variable TTF passed.")
 
 
