@@ -1,4 +1,4 @@
-ÜBERSCHRIFTEN · Fontversion 1.000
+ÜBERSCHRIFTEN · Fontversion 1.001
 https://github.com/ben-wf/ueberschriften-font
 
 42 statische OTF- und 42 WOFF2-Schnitte sowie ein variabler Font als

@@ -4,6 +4,8 @@ Eine Haus­schrift auf Basis von DINish v4.007. Die Standardligatur `//` bildet 
 
 ## Schnitte
 
+Ab Version 1.001 sind die englischen Schnittnamen auch für deutschsprachige Schriftmenüs hinterlegt. So erscheinen etwa „Condensed Light“ und „Condensed Light Italic“ in macOS einheitlich auf Englisch.
+
 [Komplettes Schriftpaket herunterladen](https://github.com/ben-wf/ueberschriften-font/raw/refs/heads/main/download/ueberschriften.zip)
 
 | Breiten | Gewichte | Lagen |

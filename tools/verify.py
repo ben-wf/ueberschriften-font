@@ -9,7 +9,7 @@ from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-from build import FAMILY, GLYPH, OUT, PAIR_WIDTH, SOURCES, strokes
+from build import FAMILY, GLYPH, OUT, PAIR_WIDTH, SOURCES, VERSION, strokes
 
 
 def shape(path, text, *options):
@@ -27,6 +27,21 @@ def outline(font, name):
     return pen.value
 
 
+def verify_menu_names(font):
+    names = font["name"]
+    assert names.getDebugName(5) == "Version " + VERSION
+    ids = {1, 2, 4, 16, 17}
+    if "fvar" in font:
+        ids.update(instance.subfamilyNameID for instance in font["fvar"].instances)
+        stat = font["STAT"].table
+        ids.update(axis.AxisNameID for axis in stat.DesignAxisRecord.Axis)
+        ids.update(value.ValueNameID for value in stat.AxisValueArray.AxisValue)
+    for name_id in ids:
+        english = names.getName(name_id, 3, 1, 0x409)
+        german = names.getName(name_id, 3, 1, 0x407)
+        assert english and german and english.toUnicode() == german.toUnicode(), name_id
+
+
 def verify_face(path, original, temp):
     font = TTFont(path)
     source = TTFont(original)
@@ -35,6 +50,8 @@ def verify_face(path, original, temp):
     assert font.getGlyphOrder() == [*source.getGlyphOrder(), GLYPH]
     assert outline(font, "slash") == outline(source, "slash")
     web = TTFont(OUT / "woff2" / (path.stem + ".woff2"))
+    verify_menu_names(font)
+    verify_menu_names(web)
     web.flavor = None
     restored = temp / ("restored" + path.suffix)
     web.save(restored)

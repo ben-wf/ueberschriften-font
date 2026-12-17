@@ -20,7 +20,7 @@ OUT = ROOT / "fonts"
 GLYPH = "slash_slash"
 FAMILY = "ÜBERSCHRIFTEN"
 PS_FAMILY = "Ueberschriften"
-VERSION = "1.000"
+VERSION = "1.001"
 # Condensed SemiBold proof: slash advance 304, second origin 264, pair advance 563.
 SECOND = 264 / 304
 BEARING_SHIFT = -36 / 304
@@ -144,6 +144,16 @@ def rename(font, path, is_variable):
             names.setName(value, i, n.platformID, n.platEncID, n.langID)
         if not records:
             names.setName(value, i, 3, 1, 0x409)
+    # Explicit German menu entries prevent partial automatic translations in AppKit.
+    menu_ids = {1, 2, 4, 16, 17}
+    if is_variable:
+        menu_ids.update(instance.subfamilyNameID for instance in font["fvar"].instances)
+        stat = font["STAT"].table
+        menu_ids.update(axis.AxisNameID for axis in stat.DesignAxisRecord.Axis)
+        menu_ids.update(value.ValueNameID for value in stat.AxisValueArray.AxisValue)
+    for name_id in sorted(menu_ids):
+        english = names.getName(name_id, 3, 1, 0x409)
+        names.setName(english.toUnicode(), name_id, 3, 1, 0x407)
     font["head"].fontRevision = float(VERSION)
     if "CFF " in font:
         cff = font["CFF "].cff
